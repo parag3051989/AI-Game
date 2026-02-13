@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>AI Master Quiz</title>
+<style>
+body {
+    font-family: Arial;
+    text-align: center;
+    background: linear-gradient(to right, #667eea, #764ba2);
+    color: white;
+}
+.container {
+    background: rgba(0,0,0,0.6);
+    padding: 20px;
+    margin: 40px auto;
+    width: 65%;
+    border-radius: 15px;
+}
+button {
+    display: block;
+    margin: 8px auto;
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+    border-radius: 8px;
+    border: none;
+    width: 70%;
+}
+button:hover {
+    opacity: 0.9;
+}
+.correct { background-color: #4CAF50; }
+.wrong { background-color: #f44336; }
+.timer { font-size: 20px; margin: 10px; }
+.leaderboard { margin-top: 20px; }
+input {
+    padding: 8px;
+    border-radius: 6px;
+    border: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h1>🤖 AI Master Challenge</h1>
+
+<div class="timer">⏳ Time Left: <span id="time">15</span>s</div>
+
+<h2 id="question"></h2>
+
+<div id="answers"></div>
+
+<h3 id="result"></h3>
+<h3>Score: <span id="score">0</span></h3>
+
+<div id="gameOver" style="display:none;">
+    <h2>🎉 Game Over!</h2>
+    <input type="text" id="playerName" placeholder="Enter your name">
+    <button onclick="saveScore()">Save Score</button>
+</div>
+
+<div class="leaderboard">
+    <h3>🏆 Leaderboard (Top 5)</h3>
+    <ol id="leaderboardList"></ol>
+</div>
+
+</div>
+
+<script>
+
+const questions = [
+{
+question: "1️⃣ What is Artificial Intelligence?",
+answers: [
+{text:"Machines that can learn and think", correct:true},
+{text:"A type of animal", correct:false},
+{text:"A television", correct:false},
+{text:"A notebook", correct:false}
+]},
+{
+question: "2️⃣ Which is an example of Narrow AI?",
+answers: [
+{text:"Self-driving car", correct:true},
+{text:"Human brain", correct:false},
+{text:"Alien robot", correct:false},
+{text:"Superhero", correct:false}
+]},
+{
+question: "3️⃣ AI learns from:",
+answers: [
+{text:"Magic", correct:false},
+{text:"Data", correct:true},
+{text:"Dreams", correct:false},
+{text:"Luck", correct:false}
+]},
+{
+question: "4️⃣ Which field helps AI improve automatically?",
+answers: [
+{text:"Machine Learning", correct:true},
+{text:"Cooking", correct:false},
+{text:"Drawing", correct:false},
+{text:"Singing", correct:false}
+]},
+{
+question: "5️⃣ AI in healthcare can:",
+answers: [
+{text:"Predict diseases", correct:true},
+{text:"Play football", correct:false},
+{text:"Cook food", correct:false},
+{text:"Drive trains manually", correct:false}
+]},
+{
+question: "6️⃣ What is training in AI?",
+answers: [
+{text:"Teaching AI using data", correct:true},
+{text:"Sending AI to school", correct:false},
+{text:"Charging battery", correct:false},
+{text:"Repairing hardware", correct:false}
+]},
+{
+question: "7️⃣ Which is NOT AI?",
+answers: [
+{text:"Basic calculator", correct:true},
+{text:"Voice assistant", correct:false},
+{text:"Netflix recommendations", correct:false},
+{text:"Chatbot", correct:false}
+]},
+{
+question: "8️⃣ AI recognizes patterns in:",
+answers: [
+{text:"Data", correct:true},
+{text:"Air", correct:false},
+{text:"Sand", correct:false},
+{text:"Water only", correct:false}
+]},
+{
+question: "9️⃣ AI used in transportation:",
+answers: [
+{text:"Self-driving cars", correct:true},
+{text:"Manual bicycle", correct:false},
+{text:"Paper maps", correct:false},
+{text:"Hand signals", correct:false}
+]},
+{
+question: "🔟 What is AI bias?",
+answers: [
+{text:"Unfair results due to biased data", correct:true},
+{text:"Robot battery low", correct:false},
+{text:"Fast processing", correct:false},
+{text:"High speed internet", correct:false}
+]}
+];
+
+let currentQuestionIndex = 0;
+let score = 0;
+let timeLeft = 15;
+let timer;
+
+const questionElement = document.getElementById("question");
+const answersElement = document.getElementById("answers");
+const resultElement = document.getElementById("result");
+const scoreElement = document.getElementById("score");
+const timeElement = document.getElementById("time");
+
+function startGame() {
+    showQuestion();
+    startTimer();
+}
+
+function showQuestion() {
+    resetState();
+    let currentQuestion = questions[currentQuestionIndex];
+    questionElement.innerText = currentQuestion.question;
+
+    currentQuestion.answers.forEach(answer => {
+        const button = document.createElement("button");
+        button.innerText = answer.text;
+        button.onclick = () => selectAnswer(button, answer.correct);
+        answersElement.appendChild(button);
+    });
+}
+
+function resetState() {
+    resultElement.innerText = "";
+    answersElement.innerHTML = "";
+}
+
+function selectAnswer(button, correct) {
+    clearInterval(timer);
+    if(correct) {
+        button.classList.add("correct");
+        resultElement.innerText = "✅ Correct!";
+        score += 10;
+    } else {
+        button.classList.add("wrong");
+        resultElement.innerText = "❌ Wrong!";
+    }
+    scoreElement.innerText = score;
+    setTimeout(nextQuestion, 1000);
+}
+
+function nextQuestion() {
+    currentQuestionIndex++;
+    if(currentQuestionIndex < questions.length) {
+        timeLeft = 15;
+        timeElement.innerText = timeLeft;
+        showQuestion();
+        startTimer();
+    } else {
+        endGame();
+    }
+}
+
+function startTimer() {
+    timer = setInterval(() => {
+        timeLeft--;
+        timeElement.innerText = timeLeft;
+        if(timeLeft <= 0) {
+            clearInterval(timer);
+            nextQuestion();
+        }
+    }, 1000);
+}
+
+function endGame() {
+    document.getElementById("gameOver").style.display = "block";
+}
+
+function saveScore() {
+    let name = document.getElementById("playerName").value;
+    if(name === "") return;
+
+    let leaderboard = JSON.parse(localStorage.getItem("leaderboard")) || [];
+    leaderboard.push({name:name, score:score});
+    leaderboard.sort((a,b) => b.score - a.score);
+    leaderboard = leaderboard.slice(0,5);
+
+    localStorage.setItem("leaderboard", JSON.stringify(leaderboard));
+    displayLeaderboard();
+}
+
+function displayLeaderboard() {
+    let leaderboard = JSON.parse(localStorage.getItem("leaderboard")) || [];
+    const list = document.getElementById("leaderboardList");
+    list.innerHTML = "";
+    leaderboard.forEach(player => {
+        const li = document.createElement("li");
+        li.innerText = player.name + " - " + player.score;
+        list.appendChild(li);
+    });
+}
+
+displayLeaderboard();
+startGame();
+
+</script>
+
+</body>
+</html>
